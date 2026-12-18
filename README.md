@@ -22,13 +22,16 @@ Devido ao projeto ter sido desenvolvido e testado com Python 3.14
 
 ## Instalação
 
-Abra o terminal na pasta do projeto e execute os comandos abaixo.
-Powershell
+Abra o PowerShell na pasta do projeto.
+
+```powershell
+py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe criar_banco.py
 .\.venv\Scripts\python.exe -m flask --app app run
+```
 
-    localização do Swagger http://127.0.0.1:5000/docs/
+localização do Swagger http://127.0.0.1:5000/docs/
 
 ## Criação do banco de dados
 
