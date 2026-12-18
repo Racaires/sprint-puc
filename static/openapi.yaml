@@ -1,0 +1,152 @@
+openapi: 3.0.3
+info:
+  title: BellFit - Clientes
+  version: "1.0.0"
+
+paths:
+  /clientes:
+    get:
+      summary: Lista os clientes em ordem de ID
+      responses:
+        "200":
+          description: Clientes cadastrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    nome_completo: { type: string }
+                    cpf: { type: string }
+                    telefone: { type: string }
+                    email: { type: string }
+
+    post:
+      summary: Cadastra um cliente e registra a data de hoje
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [
+                  cpf,
+                  nome_completo,
+                  data_nascimento,
+                  telefone,
+                  email,
+                  cep,
+                  uf,
+                  cidade,
+                  bairro,
+                  logradouro,
+                  numero,
+                ]
+              properties:
+                cpf: { type: string, example: "00000000091" }
+                nome_completo: { type: string, example: Ana Teste }
+                data_nascimento:
+                  { type: string, format: date, example: "2000-05-20" }
+                telefone: { type: string, example: "11900000091" }
+                email: { type: string, example: ana@example.test }
+                cep: { type: string, example: "01001000" }
+                uf: { type: string, example: SP }
+                cidade: { type: string, example: São Paulo }
+                bairro: { type: string, example: Centro }
+                logradouro: { type: string, example: Rua Teste }
+                numero: { type: string, example: "15" }
+                complemento: { type: string, nullable: true, example: Apto 2 }
+      responses:
+        "201":
+          description: Cliente cadastrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  nome_completo: { type: string }
+                  cpf: { type: string }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "409": { $ref: "#/components/responses/Duplicado" }
+
+  /clientes/{cliente_id}:
+    get:
+      summary: Busca a ficha pelo ID
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Ficha do cliente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  nome_completo: { type: string }
+                  telefone: { type: string }
+                  email: { type: string }
+                  cidade: { type: string }
+                  bairro: { type: string }
+                  uf: { type: string }
+                  data_cadastro: { type: string, format: date }
+        "404": { $ref: "#/components/responses/Ausente" }
+
+  /clientes/{cliente_id}/telefone:
+    patch:
+      summary: Atualiza o telefone de um cliente
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telefone]
+              properties:
+                telefone: { type: string, example: "11900000092" }
+      responses:
+        "200":
+          description: Telefone atualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem: { type: string }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "404": { $ref: "#/components/responses/Ausente" }
+
+components:
+  parameters:
+    Id:
+      name: cliente_id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    Erro:
+      type: object
+      properties:
+        erro: { type: string }
+  responses:
+    Invalido:
+      description: Dados ausentes ou inválidos
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+    Duplicado:
+      description: CPF já cadastrado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+    Ausente:
+      description: Cliente não Encontrado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
