@@ -19,7 +19,10 @@ paths:
                   properties:
                     id: { type: integer }
                     nome_completo: { type: string }
-                    cpf: { type: string }
+                    cidade: { type: string }
+                    uf: { type: string }
+                    data_cadastro: { type: string, format: date }
+                    plano: { $ref: "#/components/schemas/Plano" }
                     telefone: { type: string }
                     email: { type: string }
 
@@ -94,6 +97,14 @@ paths:
                   bairro: { type: string }
                   uf: { type: string }
                   data_cadastro: { type: string, format: date }
+                  plano: { $ref: "#/components/schemas/Plano" }
+                  opcoes:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        valor_centavos: { type: integer }
+                        vencimento: { type: string, format: date }
         "404": { $ref: "#/components/responses/Ausente" }
 
   /clientes/{cliente_id}/telefone:
@@ -123,6 +134,38 @@ paths:
         "404": { $ref: "#/components/responses/Ausente" }
 
 components:
+  /clientes/{cliente_id}/plano:
+    patch:
+      summary: Salva, renova ou mantém o plano
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, vencimento, tem_personal]
+              properties:
+                nome:
+                  type: string
+                  enum: [Mensal, Trimestral, Semestral, Anual, Manter]
+                vencimento:
+                  type: string
+                  format: date
+                  description: Use o vencimento da opção ou do plano atual ao manter.
+                tem_personal:
+                  type: boolean
+      responses:
+        "200":
+          $ref: "#/paths/~1clientes~1%7Bcliente_id%7D/get/responses/200"
+        "400": { $ref: "#/components/responses/Invalido" }
+        "404": { $ref: "#/components/responses/Ausente" }
+        "409":
+          description: Consulte a ficha novamente para atualizar o vencimento.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erro" }
   parameters:
     Id:
       name: cliente_id
@@ -130,6 +173,16 @@ components:
       required: true
       schema: { type: integer, minimum: 1 }
   schemas:
+    Plano:
+      type: object
+      nullable: true
+      properties:
+        nome: { type: string }
+        valor_centavos: { type: integer }
+        vencimento: { type: string, format: date }
+        tem_personal: { type: boolean }
+        dias_restantes: { type: integer }
+        situacao: { type: string }
     Erro:
       type: object
       properties:

@@ -15,10 +15,12 @@ Organização de clientes e itens da academia
 - SQLite
 - Swagger UI
 - OpenAPI 3.0.3
+- Waitress 3.0.2
 
 ## Requisitos
 
 Devido ao projeto ter sido desenvolvido e testado com Python 3.14
+Se faz necessario instalar o Python e o gerenciador de pacotes pip instalados.
 
 ## Instalação
 
