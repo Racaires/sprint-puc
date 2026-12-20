@@ -133,7 +133,6 @@ paths:
         "400": { $ref: "#/components/responses/Invalido" }
         "404": { $ref: "#/components/responses/Ausente" }
 
-components:
   /clientes/{cliente_id}/plano:
     patch:
       summary: Salva, renova ou mantém o plano
@@ -166,6 +165,8 @@ components:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Erro" }
+
+components:
   parameters:
     Id:
       name: cliente_id
